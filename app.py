@@ -131,7 +131,8 @@ def answer_question(question: str, store) -> tuple:
         answer, model_used, error = None, None, "api_error"
 
     if error == "missing_key":
-        return rag.answer_without_key(retrieved), retrieved, "No API key"
+        # No warning message with the answer — just the clean answer.
+        return rag.answer_without_key(retrieved), retrieved, ""
     if error == "not_in_info":
         return prompts.NOT_IN_INFO_MESSAGE, retrieved, ""
     if error == "model_not_found":
@@ -139,6 +140,8 @@ def answer_question(question: str, store) -> tuple:
             retrieved, header=prompts.MODEL_NOT_FOUND_MESSAGE
         ), retrieved, ""
     if error == "api_error":
+        # No "AI service is busy" message with the answer — just the
+        # clean, to-the-point answer from the best chunk.
         return rag.answer_without_key(
             retrieved, header=prompts.API_ERROR_MESSAGE
         ), retrieved, ""
