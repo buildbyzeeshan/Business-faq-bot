@@ -24,7 +24,18 @@ try:
 except Exception:
     pass
 
-GEMINI_API_KEY = os.getenv("GEMINI_API_KEY", "").strip()
+GEMINI_API_KEY = os.getenv("GEMINI_API_KEY", "").strip().strip('"').strip("'")
+
+# On Streamlit Cloud there is no .env file. A key put in
+# Advanced settings > Secrets is NOT read by os.getenv() alone —
+# it is only available through st.secrets. So fall back to that.
+# This is why the live app said "AI service is busy" even though
+# the key was already in Advanced settings.
+if not GEMINI_API_KEY:
+    try:
+        GEMINI_API_KEY = str(st.secrets.get("GEMINI_API_KEY", "")).strip().strip('"').strip("'")
+    except Exception:
+        GEMINI_API_KEY = ""
 
 
 # ---------------------------------------------------------------------------
@@ -186,6 +197,9 @@ st.write(f"🟢 Online  •  Search method: **{store.method}**  •  "
 # --- Sidebar: theme toggle, services, example questions, sources ---
 with st.sidebar:
     st.header("Settings")
+    # Show only whether a key was found, never the key itself.
+    # This tells Zeeshan at a glance if Secrets / .env worked.
+    st.write("Gemini key: **✅ Set**" if GEMINI_API_KEY else "Gemini key: **❌ Not set**")
     dark = st.toggle("🌙 Dark mode", value=st.session_state.dark_mode)
     if dark != st.session_state.dark_mode:
         st.session_state.dark_mode = dark
