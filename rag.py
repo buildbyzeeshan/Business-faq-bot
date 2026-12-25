@@ -341,16 +341,13 @@ def generate_answer(question: str, retrieved: list, api_key: str = ""):
 def answer_without_key(retrieved: list, header: str = None) -> str:
     """Friendly answer shown when no AI answer could be made.
 
-    Shows the retrieved chunks as they are, so the user still gets
-    the correct information instead of an empty screen.
-    `header` is the single message shown on top — pass the right one
-    for the error (missing key / busy / model not found). If none is
-    given, the missing-key message is used. Never show two messages.
+    Zeeshan asked for NO "AI is busy" / "needs a key" message to be
+    shown with the answer. So this returns ONLY the most relevant
+    chunk's text, clean and to the point — no header, no warning,
+    no duplicate chunks. The `header` argument is kept only so old
+    callers do not break; it is deliberately ignored.
     """
-    lines = [header or prompts.NO_API_KEY_MESSAGE, ""]
-    for item in retrieved:
-        chunk = item["chunk"]
-        lines.append(f"**{chunk['title']}** ({chunk['section']})")
-        lines.append(chunk["text"])
-        lines.append("")
-    return "\n".join(lines).strip()
+    if not retrieved:
+        return prompts.NOT_IN_INFO_MESSAGE
+    # Only the best (top-ranked) chunk, so the price is not repeated.
+    return retrieved[0]["chunk"]["text"].strip()
