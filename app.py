@@ -124,11 +124,13 @@ def answer_question(question: str, store) -> tuple:
     if error == "not_in_info":
         return prompts.NOT_IN_INFO_MESSAGE, retrieved, ""
     if error == "model_not_found":
-        note = prompts.MODEL_NOT_FOUND_MESSAGE
-        return note + "\n\n" + rag.answer_without_key(retrieved), retrieved, ""
+        return rag.answer_without_key(
+            retrieved, header=prompts.MODEL_NOT_FOUND_MESSAGE
+        ), retrieved, ""
     if error == "api_error":
-        note = prompts.API_ERROR_MESSAGE
-        return note + "\n\n" + rag.answer_without_key(retrieved), retrieved, ""
+        return rag.answer_without_key(
+            retrieved, header=prompts.API_ERROR_MESSAGE
+        ), retrieved, ""
     if answer:
         note = f"Answered with: {model_used}" if model_used else ""
         return answer, retrieved, note
