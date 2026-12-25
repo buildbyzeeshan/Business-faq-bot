@@ -338,13 +338,16 @@ def generate_answer(question: str, retrieved: list, api_key: str = ""):
     return None, None, "model_not_found"
 
 
-def answer_without_key(retrieved: list) -> str:
-    """Friendly answer shown when there is no API key.
+def answer_without_key(retrieved: list, header: str = None) -> str:
+    """Friendly answer shown when no AI answer could be made.
 
     Shows the retrieved chunks as they are, so the user still gets
     the correct information instead of an empty screen.
+    `header` is the single message shown on top — pass the right one
+    for the error (missing key / busy / model not found). If none is
+    given, the missing-key message is used. Never show two messages.
     """
-    lines = [prompts.NO_API_KEY_MESSAGE, ""]
+    lines = [header or prompts.NO_API_KEY_MESSAGE, ""]
     for item in retrieved:
         chunk = item["chunk"]
         lines.append(f"**{chunk['title']}** ({chunk['section']})")
